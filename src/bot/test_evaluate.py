@@ -35,6 +35,12 @@ def test_plain_mode_and_lengths():
     assert m["len_ok"] == 0.5 and m["len_short"] == 0.5 and m["len_long"] == 0
 
 
+def test_terms_kept():
+    src = "Фотосинтез протекает в хлоропластах растительных клеток."
+    assert E.terms_kept(src, ["Фотосинтез протекает в хлоропластах.", "Хлоропласты есть в растительных клетках."]) == 1.0
+    assert E.terms_kept(src, ["Растения делают еду на свету."]) == 0.0  # «фотосинтез», «хлоропластах» потеряны
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in tests:

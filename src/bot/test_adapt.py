@@ -184,7 +184,7 @@ def make_llm(drop_always=False):
 def test_pipeline_repairs():
     llm, calls = make_llm()
     data = asyncio.run(adapt.analyze_text(SOURCE, llm, "SYSTEM"))
-    assert calls["part"] == 3  # часть 1: ответ + ремонт, часть 2: один ответ
+    assert calls["part"] == 3  # часть 1: ответ + один ремонт (замечаний не осталось), часть 2: один ответ
     assert len(data["sentences"]) == 7
     assert data["chain"][0]["k"] == "start" and data["chain"][-1]["k"] == "result"
     marked = {f["t"] for s in data["sentences"] for f in s if f["r"] == "term"}

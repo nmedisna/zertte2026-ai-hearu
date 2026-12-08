@@ -31,6 +31,7 @@ TEMPERATURE = 0.1
 MAX_SENTS_PER_PART = 6
 MAX_CHARS_PER_PART = 900
 PARALLEL = 4
+MAX_REPAIRS = 2  # сколько раз можно попросить модель исправить часть
 
 
 # ---------- Схемы ответа (строгий JSON) ----------
@@ -238,6 +239,21 @@ def check_part(data: dict, n: int, src: Source, lang: str) -> tuple[list[str], l
     return hard, soft
 
 
+def penalty(data: dict, n: int, src: Source, lang: str) -> tuple:
+    """Насколько плох ответ части: (жёсткие ошибки, число проблемных фраз и слов). Меньше — лучше."""
+    hard, _ = check_part(data, n, src, lang)
+    phrases = [s for s in (data.get("sentences") or []) if isinstance(s, list)]
+    texts = [_phrase(s) for s in phrases]
+    count = (
+        sum(_no_predicate(s) for s in phrases)
+        + sum(len(_words(t)) > MAX_PHRASE_WORDS for t in texts)
+        + len(src.unknown(texts))
+        + (sum(bool(BANNED_RU.search(t)) for t in texts) if lang == "ru" else 0)
+        + (sum(_verb_not_last(s) for s in phrases) if lang == "kk" else 0)
+    )
+    return (len(hard), count)
+
+
 def check_meta(meta: dict, src: Source) -> list[str]:
     probs = []
     if not str(meta.get("title") or "").strip():
@@ -325,20 +341,24 @@ async def _part(system: str, llm, src_sents: list[str], terms: list[str], lang: 
         except ValueError:
             data = {}
         hard, soft = check_part(data, n, src, lang)
-        if hard or soft:
+        best = penalty(data, n, src, lang)
+        for _ in range(MAX_REPAIRS):  # ремонт: до двух попыток, пока есть замечания
+            if not (hard or soft):
+                break
             log.warning("part: жёстких %d, мягких %d: %s", len(hard), len(soft), hard + soft)
             messages += [
                 {"role": "assistant", "content": raw},
                 {"role": "user", "content": _fix_msg(hard + soft)},
             ]
+            raw = await llm(messages, schema=PART_SCHEMA, temperature=TEMPERATURE, max_tokens=PART_TOKENS)
             try:
-                data2 = _loads(await llm(messages, schema=PART_SCHEMA, temperature=TEMPERATURE, max_tokens=PART_TOKENS))
+                data2 = _loads(raw)
             except ValueError:
-                data2 = None
-            if data2:
-                h2, s2 = check_part(data2, n, src, lang)
-                if (len(h2), len(s2)) <= (len(hard), len(soft)):
-                    data = data2
+                continue
+            p2 = penalty(data2, n, src, lang)
+            if p2 <= best:  # берём новый ответ, только если он не хуже
+                data, best = data2, p2
+                hard, soft = check_part(data, n, src, lang)
     return _assemble(data, src_sents)
 
 

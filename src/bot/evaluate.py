@@ -10,6 +10,7 @@
                   (не пропустила и не вернула без изменений);
   len_ok        — доля фраз длиной 4–10 слов (правило методики);
   no_invented   — доля фраз без слов, которых нет в исходном тексте (проверка adapt.Source);
+  terms_kept    — доля слов учебника от 7 букв (термины, ключевые слова), сохранённых в адаптации;
   has_predicate — доля фраз, где есть сказуемое (не обрывки вроде «газового состава атмосферы.»);
   no_banned_ru  — доля русских фраз без «который», «является», «чтобы»;
   verb_last_kk  — доля казахских фраз, где сказуемое стоит в конце;
@@ -43,6 +44,15 @@ def phrase_text(sent: list[dict]) -> str:
     return " ".join(f.get("t", "") for f in sent)
 
 
+def terms_kept(text: str, out_texts: list[str]) -> float:
+    """Доля слов учебника длиной от 7 букв (термины и ключевые слова), которые остались в адаптации.
+    Слово считается сохранённым, если в ответе есть слово с той же основой (первые 5 букв):
+    так учитываются падежные окончания («хлоропластах» → «хлоропласты»)."""
+    long_src = {w for w in adapt._words(text) if len(w) >= 7}
+    out = {w[:5] for t in out_texts for w in adapt._words(t) if len(w) >= 5}
+    return sum(w[:5] in out for w in long_src) / len(long_src) if long_src else 1.0
+
+
 def score(sentences: list[list[dict]], src_sents: list[str], text: str, lang: str, plain: bool = False) -> dict:
     """Метрики одного разбора. sentences — фразы после сборки (adapt._assemble)."""
     src = adapt.Source(text)
@@ -63,6 +73,7 @@ def score(sentences: list[list[dict]], src_sents: list[str], text: str, lang: st
         "len_long": sum(k > 10 for k in lens) / n,
         "no_invented": sum(not src.unknown([t]) for t in texts) / n,
         "has_predicate": sum(not adapt._no_predicate(s) for s in adapted) / n,
+        "terms_kept": terms_kept(text, texts),
     }
     if plain:  # у обычного ответа нет ролей и номеров: эти метрики не измеряются
         for k in ("coverage", "has_predicate"):
@@ -178,7 +189,8 @@ METRICS = [
     ("len_ok", "Фразы длиной 4–10 слов", True),
     ("len_short", "Фразы короче 4 слов", True),
     ("len_long", "Фразы длиннее 10 слов", True),
-    ("no_invented", "Фразы без выдуманных слов", True),
+    ("terms_kept", "Сохранено терминов и ключевых слов учебника (от 7 букв)", True),
+    ("no_invented", "Фразы только из слов учебника (без выдуманных)", True),
     ("has_predicate", "Фразы со сказуемым (не обрывки)", True),
     ("no_banned_ru", "RU: фразы без «который / является / чтобы»", True),
     ("verb_last_kk", "KZ: сказуемое в конце фразы", True),

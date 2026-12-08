@@ -33,3 +33,6 @@ _backup/
 *.db
 *.sqlite3
 src/bot/out/
+
+env.env
+.env
