@@ -1,0 +1,35 @@
+# Секреты — никогда не коммитить
+.env
+.env.local
+.env.*.local
+
+# Зависимости и инструменты
+node_modules/
+.vercel/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Большие файлы моделей и данных (хранить по ссылке)
+models/*.bin
+models/*.pt
+models/*.safetensors
+data/raw/
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Локальные резервные копии
+_backup/
+
+# Бот: база пользователей и временные карточки
+*.db
+*.sqlite3
+src/bot/out/
