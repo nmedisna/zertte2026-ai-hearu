@@ -1,0 +1,5 @@
+aiogram>=3.13,<4
+openai>=1.60
+python-dotenv>=1.0
+html2image>=2.0
+pillow>=10.0

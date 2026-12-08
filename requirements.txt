@@ -1,0 +1,7 @@
+# Python-зависимости Telegram-бота (src/bot). Тот же список лежит в src/bot/requirements.txt для Docker.
+# Веб-платформа написана на JavaScript и внешних пакетов не требует: см. package.json (Node.js 18+).
+aiogram>=3.13,<4
+openai>=1.60
+python-dotenv>=1.0
+html2image>=2.0
+pillow>=10.0
