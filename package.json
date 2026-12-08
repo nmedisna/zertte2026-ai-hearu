@@ -1,0 +1,13 @@
+{
+  "name": "zertte2026-ai-hearu",
+  "version": "1.0.0",
+  "description": "HearU — ИИ-платформа обучения для глухих и слабослышащих школьников (Zertte 2026)",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node src/dev-server.js",
+    "dev": "node src/dev-server.js"
+  },
+  "dependencies": {}
+}

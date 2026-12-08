@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html><head>
+<script>window.__resources = {
+ "i18nJs": "js/i18n.js",
+ "appJs": "js/app.js",
+ "lessonsData": "js/lessons-data.js",
+ "https://unpkg.com/react@18.3.1/umd/react.production.min.js": "vendor/react.production.min.js",
+ "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "vendor/react-dom.production.min.js"
+};</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="js/dc-runtime.js"></script>
+
+
+
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="css/styles.css">
+</helmet>
+
+<sc-if value="{{ showSplash }}" hint-placeholder-val="{{ true }}">
+  <div class="hearu-splash" style="opacity: {{ splashOpacity }}">
+    <div class="hearu-splash-logo">
+      <img src="assets/images/hearu-logo.png" alt="HearU" class="hearu-splash-mark">
+      <span class="hearu-splash-word">HearU</span>
+    </div>
+  </div>
+</sc-if>
+
+<div class="hearu-app">
+
+  <header class="game-bar">
+    <div class="game-bar-inner">
+      <div class="game-bar-row">
+        <div class="game-brand"><img src="assets/images/hearu-logo.png" alt="" class="brand-mark-img">HearU</div>
+        <div class="game-right">
+          <div class="lang-switch">
+            <button class="{{ langCls.kaz }}" sc-camel-on-click="{{ setKaz }}">ҚАЗ</button>
+            <button class="{{ langCls.rus }}" sc-camel-on-click="{{ setRus }}">РУС</button>
+            <button class="{{ langCls.eng }}" sc-camel-on-click="{{ setEng }}">ENG</button>
+          </div>
+          <div class="game-stats">
+            <div class="stat-pill"><span class="ic">🔥</span>{{ game.streak }}</div>
+            <div class="stat-pill"><span class="ic">⚡</span>{{ game.xp }} XP</div>
+            <div class="stat-pill"><span class="ic">💎</span>{{ game.coins }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="level-row">
+        <span class="level-tag">{{ t.levelShort }} {{ level }}</span>
+        <div class="level-track"><div class="level-fill" style="width: {{ levelPct }}%"></div></div>
+        <span class="level-tag">{{ t.levelShort }} {{ levelNext }}</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <div class="app-slot" style="display: {{ appDisplay }}"><div id="app"></div></div>
+
+    <sc-if value="{{ showPractice }}">
+      <section class="app-panel">
+        <div class="panel-title">{{ t.navPractice }}</div>
+        <p class="panel-sub">{{ t.practiceSub }}</p>
+        <div class="practice-grid">
+          <sc-for list="{{ practiceLessons }}" as="lesson" hint-placeholder-count="3">
+            <div class="practice-card">
+              <div class="pc-cat">{{ lesson.cat }}</div>
+              <h3>{{ lesson.title }}</h3>
+              <div class="pc-meta">{{ lesson.meta }}</div>
+              <button class="practice-start" sc-camel-on-click="{{ startPractice }}" data-id="{{ lesson.id }}">{{ t.startTest }}</button>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ showProfile }}">
+      <section class="app-panel">
+        <div class="profile-head">
+          <div class="profile-avatar">У</div>
+          <div>
+            <div class="profile-name">{{ t.pName }}</div>
+            <div class="profile-role">{{ t.pRole }}</div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="big">🔥 {{ game.streak }}</div><div class="lbl">{{ t.pStreak }}</div></div>
+          <div class="stat-card"><div class="big">⚡ {{ game.xp }}</div><div class="lbl">{{ t.pXp }}</div></div>
+          <div class="stat-card"><div class="big">💎 {{ game.coins }}</div><div class="lbl">{{ t.pCoins }}</div></div>
+          <div class="stat-card"><div class="big">📚 {{ completedCount }}</div><div class="lbl">{{ t.pDone }}</div></div>
+        </div>
+        <div class="level-card">
+          <div class="lc-top"><span>{{ t.level }} {{ level }}</span><span>{{ t.level }} {{ levelNext }}</span></div>
+          <div class="lc-track"><div class="lc-fill" style="width: {{ levelPct }}%"></div></div>
+          <div class="lc-xp">{{ xpLine }}</div>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ showAchievements }}">
+      <section class="app-panel">
+        <div class="panel-title">{{ t.navAch }}</div>
+        <p class="panel-sub">{{ achSubText }}</p>
+        <div class="badge-grid">
+          <sc-for list="{{ badges }}" as="badge" hint-placeholder-count="6">
+            <div class="badge {{ badge.cls }}">
+              <div class="badge-ic">{{ badge.icon }}</div>
+              <div class="badge-name">{{ badge.name }}</div>
+              <div class="badge-desc">{{ badge.desc }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="{{ navCls.lessons }}" sc-camel-on-click="{{ goLessons }}">
+      <span class="nav-icon"><svg sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>
+      {{ t.navLessons }}
+    </button>
+    <button class="{{ navCls.practice }}" sc-camel-on-click="{{ goPractice }}">
+      <span class="nav-icon"><svg sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.4" fill="currentColor"></circle></svg></span>
+      {{ t.navPractice }}
+    </button>
+    <button class="{{ navCls.profile }}" sc-camel-on-click="{{ goProfile }}">
+      <span class="nav-icon"><svg sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>
+      {{ t.navProfile }}
+    </button>
+    <button class="{{ navCls.achievements }}" sc-camel-on-click="{{ goAchievements }}">
+      <span class="nav-icon"><svg sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"></circle><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"></path></svg></span>
+      {{ t.navAch }}
+    </button>
+  </nav>
+
+</div>
+
+{{ confettiLayer }}
+
+<sc-if value="{{ reward }}">
+  <div class="reward-backdrop" sc-camel-on-click="{{ closeReward }}">
+    <div class="reward-card" sc-camel-on-click="{{ stop }}">
+      <div class="reward-emoji">🎉</div>
+      <div class="reward-title">{{ t.rTitle }}</div>
+      <div class="reward-sub">{{ rewardSub }}</div>
+      <div class="reward-gains">
+        <div class="gain-chip">⚡ +{{ reward.xp }} XP</div>
+        <div class="gain-chip">💎 +{{ reward.coins }}</div>
+      </div>
+      <button class="reward-btn" sc-camel-on-click="{{ closeReward }}">{{ t.rBtn }}</button>
+    </div>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script="">
+const XP_PER_LEVEL = 500;
+const STORAGE_KEY = "hearu_game_v1";
+const LANG_KEY = "hearu_lang";
+const CONFETTI_COLORS = ["#0e01e8", "#10b981", "#facc15", "#ef4444", "#7a8a5e", "#5b7cff", "#ffffff"];
+
+function ymd(d) { return d.toISOString().slice(0, 10); }
+
+const BADGE_DEFS = [
+  { icon: "👣", test: g => g.completed.length >= 1 },
+  { icon: "🔥", test: g => g.streak >= 3 },
+  { icon: "⚡", test: g => g.xp >= 200 },
+  { icon: "🎯", test: g => (g.perfectCount || 0) >= 1 },
+  { icon: "📚", test: g => g.completed.length >= 3 },
+  { icon: "💎", test: g => g.coins >= 100 },
+];
+
+// Full interface dictionary — shared with app.js via window.__HEARU_I18N
+const I18N = {
+  kaz: {
+    levelShort: "Дең.", level: "Деңгей",
+    nav: { lessons: "Сабақтар", practice: "Жаттығу", profile: "Профиль", achievements: "Жетістіктер" },
+    stepLevel: "Мектеп сатысы", stepGrade: "Сынып", stepSubject: "Пән", stepLessons: "Сабақтар",
+    catalogRoot: "Каталог", catalogTitle: "Сабақтар каталогы",
+    catalogSubtitle: "Саңырау және нашар еститін оқушыларға арналған бейімделген сабақтар",
+    levels: { primary: "Бастауыш мектеп", middle: "Негізгі мектеп", high: "Жоғары мектеп" },
+    levelRange: { primary: "1–4 сынып", middle: "5–9 сынып", high: "10–11 сынып" },
+    grade: n => n + "-сынып",
+    subjects: { physics: "Физика", math: "Математика", chemistry: "Химия", biology: "Биология" },
+    categories: { "Тепловые явления": "Жылу құбылыстары", "Электрические явления": "Электр құбылыстары", "Световые явления": "Жарық құбылыстары" },
+    active: "Белсенді", soon: "Жақында", ready: "дайын", read: "Оқу",
+    emptyTitle: "Жақында", emptyText: "Бұл бөлімде сабақтар жақында пайда болады.",
+    backCatalog: "Каталогқа оралу", explainSimpler: "Қарапайым түсіндір", showNormal: "Кәдімгі нұсқаны көрсету",
+    lessons: {
+      "thermal-conductivity": { title: "Жылуөткізгіштік", desc: "Жылу заттың өзі қозғалмай, молекулалар арқылы қалай берілетіні." },
+      "ohms-law": { title: "Тізбек бөлігі үшін Ом заңы", desc: "Ток күші, кернеу және кедергі арасындағы байланыс." },
+      "reflection-of-light": { title: "Жарықтың шағылу заңы", desc: "Жарық айнадан неге шағылады және бұрыштардың теңдігі оның жолын қалай анықтайды." },
+    },
+    reward: { title: "Сабақ аяқталды!", sub: (c, t) => c + " / " + t + " дұрыс жауап", btn: "Сыйлықты алу" },
+    profile: { name: "Оқушы", role: "Физика · 8-сынып", streak: "күн қатарынан", xp: "барлық тәжірибе", coins: "монета", done: "сабақ өтілді", toNext: "келесі деңгейге дейін" },
+    practiceSub: "Тақырыпты таңдап, мини-тестті қайта өтіп, материалды бекітіп, XP жинаңыз.",
+    questions: "сұрақ", startTest: "Тестті бастау →",
+    achSub: (u, t) => "Сабақтар мен тесттерден өтіп, белгішелерді ашыңыз. Алынды: " + u + " / " + t,
+    badges: [
+      { name: "Алғашқы қадам", desc: "Бірінші сабақты өту" },
+      { name: "Толқында", desc: "3 күн қатарынан" },
+      { name: "Білгір", desc: "200 XP жинау" },
+      { name: "Қатесіз", desc: "Мінсіз тест" },
+      { name: "Коллекционер", desc: "3 сабақ өту" },
+      { name: "Бай", desc: "100 монета жинау" },
+    ],
+  },
+  rus: {
+    levelShort: "Ур.", level: "Уровень",
+    nav: { lessons: "Уроки", practice: "Практика", profile: "Профиль", achievements: "Достижения" },
+    stepLevel: "Ступень школы", stepGrade: "Класс", stepSubject: "Предмет", stepLessons: "Уроки",
+    catalogRoot: "Каталог", catalogTitle: "Каталог уроков",
+    catalogSubtitle: "Адаптированные уроки для глухих и слабослышащих учеников",
+    levels: { primary: "Начальная школа", middle: "Средняя школа", high: "Старшая школа" },
+    levelRange: { primary: "1–4 класс", middle: "5–9 класс", high: "10–11 класс" },
+    grade: n => n + " класс",
+    subjects: { physics: "Физика", math: "Математика", chemistry: "Химия", biology: "Биология" },
+    categories: { "Тепловые явления": "Тепловые явления", "Электрические явления": "Электрические явления", "Световые явления": "Световые явления" },
+    active: "Активно", soon: "Скоро", ready: "готово", read: "Читать",
+    emptyTitle: "Скоро", emptyText: "Уроки в этом разделе появятся совсем скоро.",
+    backCatalog: "Вернуться в каталог", explainSimpler: "Объяснить проще", showNormal: "Показать обычную версию",
+    lessons: {
+      "thermal-conductivity": { title: "Теплопроводность", desc: "Как тепло передается через молекулы без перемещения самого вещества." },
+      "ohms-law": { title: "Закон Ома для участка цепи", desc: "Связь между силой тока, напряжением и сопротивлением на участке цепи." },
+      "reflection-of-light": { title: "Закон отражения света", desc: "Почему свет отражается от зеркал и как равенство углов определяет его путь." },
+    },
+    reward: { title: "Урок пройден!", sub: (c, t) => c + " из " + t + " правильных ответов", btn: "Забрать награду" },
+    profile: { name: "Ученик", role: "Физика · 8 класс", streak: "дней подряд", xp: "всего опыта", coins: "монет", done: "уроков пройдено", toNext: "до следующего уровня" },
+    practiceSub: "Выбери тему и пройди мини-тест ещё раз, чтобы закрепить материал и заработать XP.",
+    questions: "вопросов", startTest: "Пройти тест →",
+    achSub: (u, t) => "Открывай значки, проходя уроки и тесты. Получено: " + u + " из " + t,
+    badges: [
+      { name: "Первый шаг", desc: "Пройти первый урок" },
+      { name: "На волне", desc: "3 дня подряд" },
+      { name: "Знаток", desc: "Набрать 200 XP" },
+      { name: "Без ошибок", desc: "Идеальный тест" },
+      { name: "Коллекционер", desc: "Пройти 3 урока" },
+      { name: "Богач", desc: "Накопить 100 монет" },
+    ],
+  },
+  eng: {
+    levelShort: "Lv.", level: "Level",
+    nav: { lessons: "Lessons", practice: "Practice", profile: "Profile", achievements: "Achievements" },
+    stepLevel: "School level", stepGrade: "Grade", stepSubject: "Subject", stepLessons: "Lessons",
+    catalogRoot: "Catalog", catalogTitle: "Lesson catalog",
+    catalogSubtitle: "Adapted lessons for deaf and hard-of-hearing students",
+    levels: { primary: "Primary School", middle: "Middle School", high: "High School" },
+    levelRange: { primary: "Grades 1–4", middle: "Grades 5–9", high: "Grades 10–11" },
+    grade: n => "Grade " + n,
+    subjects: { physics: "Physics", math: "Mathematics", chemistry: "Chemistry", biology: "Biology" },
+    categories: { "Тепловые явления": "Thermal phenomena", "Электрические явления": "Electric phenomena", "Световые явления": "Light phenomena" },
+    active: "Active", soon: "Soon", ready: "ready", read: "Read",
+    emptyTitle: "Coming soon", emptyText: "Lessons for this section are coming soon.",
+    backCatalog: "Back to catalog", explainSimpler: "Explain simpler", showNormal: "Show normal version",
+    lessons: {
+      "thermal-conductivity": { title: "Thermal Conductivity", desc: "How heat transfers through molecules without the substance itself moving." },
+      "ohms-law": { title: "Ohm's Law for a circuit section", desc: "The relationship between current, voltage and resistance in a circuit." },
+      "reflection-of-light": { title: "Law of Light Reflection", desc: "Why light reflects off mirrors and how equal angles define its path." },
+    },
+    reward: { title: "Lesson complete!", sub: (c, t) => c + " of " + t + " correct answers", btn: "Claim reward" },
+    profile: { name: "Student", role: "Physics · Grade 8", streak: "day streak", xp: "total XP", coins: "coins", done: "lessons done", toNext: "to next level" },
+    practiceSub: "Pick a topic and retake the quiz to reinforce the material and earn XP.",
+    questions: "questions", startTest: "Start quiz →",
+    achSub: (u, t) => "Unlock badges by completing lessons and quizzes. Earned: " + u + " of " + t,
+    badges: [
+      { name: "First step", desc: "Complete first lesson" },
+      { name: "On a roll", desc: "3-day streak" },
+      { name: "Scholar", desc: "Earn 200 XP" },
+      { name: "Flawless", desc: "Perfect quiz" },
+      { name: "Collector", desc: "Complete 3 lessons" },
+      { name: "Rich", desc: "Save 100 coins" },
+    ],
+  },
+};
+
+class Component extends DCLogic {
+  state = {
+    splashFading: false,
+    splashGone: false,
+    activeTab: "lessons",
+    lang: "rus",
+    lessons: [],
+    reward: null,
+    confetti: [],
+    game: { xp: 250, coins: 40, streak: 3, completed: [], perfectCount: 0, lastActive: null },
+  };
+
+  componentDidMount() {
+    this.initLang();
+    this.initGame();
+    this.loadApp();
+    this._onQuiz = (e) => this.awardForQuiz(e.detail);
+    document.addEventListener("hearu:quizCompleted", this._onQuiz);
+    this._onLessons = (e) => this.setState({ lessons: (e.detail && e.detail.lessons) || [] });
+    document.addEventListener("hearu:lessonsReady", this._onLessons);
+    setTimeout(() => this.setState({ splashFading: true }), 1150);
+    setTimeout(() => this.setState({ splashGone: true }), 1800);
+  }
+
+  componentWillUnmount() {
+    if (this._onQuiz) document.removeEventListener("hearu:quizCompleted", this._onQuiz);
+    if (this._onLessons) document.removeEventListener("hearu:lessonsReady", this._onLessons);
+  }
+
+  initLang() {
+    let lang = "rus";
+    try { lang = localStorage.getItem(LANG_KEY) || "rus"; } catch (e) {}
+    if (!I18N[lang]) lang = "rus";
+    this.setState({ lang });
+  }
+
+  setLang = (l) => {
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    this.setState({ lang: l });
+    document.dispatchEvent(new CustomEvent("hearu:setLang", { detail: { lang: l } }));
+  };
+  setKaz = () => this.setLang("kaz");
+  setRus = () => this.setLang("rus");
+  setEng = () => this.setLang("eng");
+
+  initGame() {
+    let g;
+    try { g = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { g = null; }
+    if (!g) g = { xp: 250, coins: 40, streak: 3, completed: [], perfectCount: 0, lastActive: null };
+    g.completed = g.completed || [];
+    const today = ymd(new Date());
+    const yest = ymd(new Date(Date.now() - 86400000));
+    if (g.lastActive && g.lastActive !== today) {
+      g.streak = g.lastActive === yest ? (g.streak || 0) + 1 : 1;
+    }
+    g.lastActive = today;
+    this.save(g);
+    this.setState({ game: g });
+  }
+
+  save(g) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(g)); } catch (e) {}
+  }
+
+  loadApp() {
+    const R = window.__resources || {};
+    const load = (src, onload) => {
+      const s = document.createElement("script");
+      s.src = src;
+      if (onload) s.onload = onload;
+      document.body.appendChild(s);
+    };
+    // i18n dictionary → lesson data → app. Lessons reach this (sandboxed) component
+    // through a document CustomEvent, the reliable cross-script channel.
+    load(R.i18nJs || "i18n.js", () => {
+      load(R.lessonsData || "lessons-data.js", () => {
+        const bridge = document.createElement("script");
+        bridge.textContent = 'document.dispatchEvent(new CustomEvent("hearu:lessonsReady",{detail:{lessons:(typeof LESSONS_DATA!=="undefined")?LESSONS_DATA:[]}}))';
+        document.body.appendChild(bridge);
+        load(R.appJs || "app.js");
+      });
+    });
+  }
+
+  awardForQuiz(d) {
+    const g = { ...this.state.game, completed: [...this.state.game.completed] };
+    const perfect = d.correct === d.total;
+    const xpGain = d.correct * 20 + (perfect ? 50 : 0);
+    const coinGain = d.correct * 5 + (perfect ? 10 : 0);
+    g.xp += xpGain;
+    g.coins += coinGain;
+    if (!g.completed.includes(d.lessonId)) g.completed.push(d.lessonId);
+    if (perfect) g.perfectCount = (g.perfectCount || 0) + 1;
+    this.save(g);
+    this.setState({
+      game: g,
+      reward: { xp: xpGain, coins: coinGain, correct: d.correct, total: d.total },
+      confetti: this.makeConfetti(),
+    });
+  }
+
+  makeConfetti() {
+    const pieces = [];
+    for (let i = 0; i < 46; i++) {
+      pieces.push({
+        left: Math.random() * 100,
+        delay: Math.random() * 0.5,
+        dur: 2.2 + Math.random() * 1.6,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        w: 7 + Math.random() * 7,
+        h: 10 + Math.random() * 10,
+      });
+    }
+    return pieces;
+  }
+
+  closeReward = () => this.setState({ reward: null, confetti: [] });
+  stop = (e) => { e.stopPropagation(); };
+
+  setTab(tab) {
+    if (tab === "lessons") window.location.hash = "#/";
+    this.setState({ activeTab: tab });
+  }
+
+  goLessons = () => this.setTab("lessons");
+  goPractice = () => this.setTab("practice");
+  goProfile = () => this.setTab("profile");
+  goAchievements = () => this.setTab("achievements");
+
+  startPractice = (e) => {
+    const id = e.currentTarget.getAttribute("data-id");
+    window.location.hash = "#/lesson/" + id;
+    this.setState({ activeTab: "lessons" });
+  };
+
+  renderVals() {
+    const g = this.state.game;
+    const tab = this.state.activeTab;
+    const T = I18N[this.state.lang] || I18N.rus;
+    const level = Math.floor(g.xp / XP_PER_LEVEL) + 1;
+    const xpInto = g.xp % XP_PER_LEVEL;
+    const pct = Math.round((xpInto / XP_PER_LEVEL) * 100);
+
+    const badges = BADGE_DEFS.map((b, i) => ({
+      icon: b.icon,
+      name: (T.badges[i] || {}).name || "",
+      desc: (T.badges[i] || {}).desc || "",
+      cls: b.test(g) ? "unlocked" : "locked",
+    }));
+    const unlockedCount = badges.filter(b => b.cls === "unlocked").length;
+
+    const practiceLessons = this.state.lessons.map(l => {
+      const L = (T.lessons && T.lessons[l.id]) || {};
+      return {
+        id: l.id,
+        cat: (T.categories && T.categories[l.category]) || l.category,
+        title: L.title || l.title,
+        meta: "5 " + T.questions + " · " + (L.desc || l.shortDescription),
+      };
+    });
+
+    const confettiLayer = this.state.confetti.length
+      ? React.createElement(
+          "div",
+          { className: "confetti-layer" },
+          this.state.confetti.map((p, i) =>
+            React.createElement("span", {
+              key: i,
+              className: "confetti-piece",
+              style: {
+                left: p.left + "%",
+                background: p.color,
+                width: p.w + "px",
+                height: p.h + "px",
+                animationDuration: p.dur + "s",
+                animationDelay: p.delay + "s",
+              },
+            })
+          )
+        )
+      : null;
+
+    const nav = (x) => "nav-item" + (tab === x ? " active" : "");
+    const langBtn = (x) => "lang-btn" + (this.state.lang === x ? " active" : "");
+    const reward = this.state.reward;
+
+    return {
+      showSplash: !this.state.splashGone,
+      splashOpacity: this.state.splashFading ? 0 : 1,
+
+      t: {
+        levelShort: T.levelShort, level: T.level,
+        navLessons: T.nav.lessons, navPractice: T.nav.practice, navProfile: T.nav.profile, navAch: T.nav.achievements,
+        practiceSub: T.practiceSub, startTest: T.startTest,
+        pName: T.profile.name, pRole: T.profile.role, pStreak: T.profile.streak, pXp: T.profile.xp, pCoins: T.profile.coins, pDone: T.profile.done,
+        rTitle: T.reward.title, rBtn: T.reward.btn,
+      },
+
+      game: g,
+      level,
+      levelNext: level + 1,
+      levelPct: pct,
+      xpLine: xpInto + " / " + XP_PER_LEVEL + " XP " + T.profile.toNext,
+      completedCount: g.completed.length,
+
+      practiceLessons,
+      badges,
+      achSubText: T.achSub(unlockedCount, badges.length),
+
+      appDisplay: tab === "lessons" ? "block" : "none",
+      showPractice: tab === "practice",
+      showProfile: tab === "profile",
+      showAchievements: tab === "achievements",
+
+      navCls: { lessons: nav("lessons"), practice: nav("practice"), profile: nav("profile"), achievements: nav("achievements") },
+      langCls: { kaz: langBtn("kaz"), rus: langBtn("rus"), eng: langBtn("eng") },
+      goLessons: this.goLessons,
+      goPractice: this.goPractice,
+      goProfile: this.goProfile,
+      goAchievements: this.goAchievements,
+      startPractice: this.startPractice,
+      setKaz: this.setKaz,
+      setRus: this.setRus,
+      setEng: this.setEng,
+
+      reward,
+      rewardSub: reward ? T.reward.sub(reward.correct, reward.total) : "",
+      confettiLayer,
+      closeReward: this.closeReward,
+      stop: this.stop,
+    };
+  }
+}
+</script>
+
+
+</body></html>
